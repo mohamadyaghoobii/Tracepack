@@ -1,0 +1,4 @@
+flask
+requests>=2.0
+git+https://github.com/example/private-tool.git
+https://example.invalid/pkg.tar.gz

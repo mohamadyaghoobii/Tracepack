@@ -1,0 +1,43 @@
+<svg width="1200" height="620" viewBox="0 0 1200 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="620" rx="32" fill="#07111F"/>
+  <circle cx="190" cy="90" r="240" fill="#0284C7" opacity="0.18"/>
+  <circle cx="990" cy="170" r="220" fill="#22C55E" opacity="0.14"/>
+  <rect x="42" y="42" width="240" height="536" rx="24" fill="#020617" opacity="0.84" stroke="#334155"/>
+  <rect x="70" y="74" width="46" height="46" rx="14" fill="url(#g)"/>
+  <text x="132" y="101" fill="#E2E8F0" font-family="Inter, Arial" font-size="24" font-weight="700">Tracepack</text>
+  <text x="72" y="168" fill="#94A3B8" font-family="Inter, Arial" font-size="16">Analyze</text>
+  <text x="72" y="212" fill="#94A3B8" font-family="Inter, Arial" font-size="16">Inventory</text>
+  <text x="72" y="256" fill="#94A3B8" font-family="Inter, Arial" font-size="16">Findings</text>
+  <text x="72" y="300" fill="#94A3B8" font-family="Inter, Arial" font-size="16">Reports</text>
+  <rect x="318" y="42" width="840" height="150" rx="26" fill="#0F172A" opacity="0.82" stroke="#334155"/>
+  <text x="350" y="94" fill="#7DD3FC" font-family="Inter, Arial" font-size="15" font-weight="700">SECRET REVIEW + LIGHTWEIGHT SBOM</text>
+  <text x="350" y="142" fill="#F8FAFC" font-family="Inter, Arial" font-size="38" font-weight="800">Catch leaked keys and dependency drift early</text>
+  <rect x="318" y="224" width="190" height="118" rx="22" fill="#0F172A" stroke="#334155"/>
+  <rect x="532" y="224" width="190" height="118" rx="22" fill="#0F172A" stroke="#334155"/>
+  <rect x="746" y="224" width="190" height="118" rx="22" fill="#0F172A" stroke="#334155"/>
+  <rect x="960" y="224" width="198" height="118" rx="22" fill="#0F172A" stroke="#334155"/>
+  <text x="342" y="263" fill="#93C5FD" font-family="Inter, Arial" font-size="14">Score</text>
+  <text x="342" y="309" fill="#F8FAFC" font-family="Inter, Arial" font-size="40" font-weight="800">76 / B</text>
+  <text x="556" y="263" fill="#93C5FD" font-family="Inter, Arial" font-size="14">Packages</text>
+  <text x="556" y="309" fill="#F8FAFC" font-family="Inter, Arial" font-size="40" font-weight="800">18</text>
+  <text x="770" y="263" fill="#93C5FD" font-family="Inter, Arial" font-size="14">Secrets</text>
+  <text x="770" y="309" fill="#F87171" font-family="Inter, Arial" font-size="40" font-weight="800">3</text>
+  <text x="984" y="263" fill="#93C5FD" font-family="Inter, Arial" font-size="14">Findings</text>
+  <text x="984" y="309" fill="#F8FAFC" font-family="Inter, Arial" font-size="40" font-weight="800">9</text>
+  <rect x="318" y="374" width="410" height="204" rx="26" fill="#0F172A" opacity="0.82" stroke="#334155"/>
+  <text x="350" y="420" fill="#F8FAFC" font-family="Inter, Arial" font-size="24" font-weight="700">Package inventory</text>
+  <rect x="350" y="448" width="340" height="28" rx="10" fill="#1E293B"/>
+  <rect x="350" y="488" width="280" height="28" rx="10" fill="#1E293B"/>
+  <rect x="350" y="528" width="310" height="28" rx="10" fill="#1E293B"/>
+  <rect x="760" y="374" width="398" height="204" rx="26" fill="#0F172A" opacity="0.82" stroke="#334155"/>
+  <text x="792" y="420" fill="#F8FAFC" font-family="Inter, Arial" font-size="24" font-weight="700">Findings</text>
+  <rect x="792" y="450" width="330" height="36" rx="12" fill="#7F1D1D" opacity="0.7"/>
+  <rect x="792" y="500" width="300" height="36" rx="12" fill="#7C2D12" opacity="0.7"/>
+  <rect x="792" y="550" width="250" height="18" rx="9" fill="#1E293B"/>
+  <defs>
+    <linearGradient id="g" x1="70" y1="74" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22C55E"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+</svg>

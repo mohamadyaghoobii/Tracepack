@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.env
+.DS_Store
+coverage/
+dist/
+*.sqlite
+*.db

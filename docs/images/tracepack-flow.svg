@@ -1,0 +1,24 @@
+<svg width="1100" height="360" viewBox="0 0 1100 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="360" rx="28" fill="#07111F"/>
+  <g font-family="Inter, Arial" font-size="20" font-weight="700" fill="#F8FAFC">
+    <rect x="50" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
+    <text x="91" y="176">Inputs</text>
+    <rect x="320" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
+    <text x="349" y="176">Analyzer</text>
+    <rect x="590" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
+    <text x="628" y="176">Findings</text>
+    <rect x="860" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
+    <text x="901" y="176">OpsDeck</text>
+  </g>
+  <g stroke="#38BDF8" stroke-width="4" stroke-linecap="round">
+    <path d="M250 168H306"/>
+    <path d="M520 168H576"/>
+    <path d="M790 168H846"/>
+  </g>
+  <g font-family="Inter, Arial" font-size="14" fill="#94A3B8">
+    <text x="75" y="238">package.json · requirements · .env</text>
+    <text x="335" y="238">Secrets · SBOM · scoring</text>
+    <text x="615" y="238">JSON contract · reports</text>
+    <text x="875" y="238">Future run ingestion</text>
+  </g>
+</svg>
