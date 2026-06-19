@@ -1,86 +1,122 @@
 # Tracepack
 
-Tracepack is a secret and dependency inventory review tool for DevOps, DevSecOps, AppSec, and platform teams. It catches secret-like values, dependency drift, risky package scripts, remote install patterns, and lightweight SBOM gaps before they reach CI or production.
+**Secret, SBOM, and dependency inventory review for DevOps, Platform, SRE, AppSec, and DevSecOps teams.**
 
-![Tracepack dashboard preview](docs/images/tracepack-dashboard.svg)
+Tracepack reviews dependency files, environment files, package manifests, and lightweight SBOMs *before* they reach CI/CD or production. It flags secret-like values, dependency drift, risky package scripts, unpinned and floating versions, insecure install sources, and supply chain hygiene problems — then returns clear findings, severity, remediation, safer examples, a dependency inventory, and a transparent risk score.
+
+![Tracepack dashboard](docs/images/tracepack-dashboard.svg)
+
+Tracepack is the secrets/SBOM/dependency module of a larger DevOps and DevSecOps platform. It runs as a standalone product and exposes a stable JSON contract so it can later be ingested by OpsDeck.
+
+---
+
+## Table of contents
+
+- [What Tracepack does](#what-tracepack-does)
+- [What it detects](#what-it-detects)
+- [Architecture](#architecture)
+- [Repository structure](#repository-structure)
+- [Quick start with Docker Compose](#quick-start-with-docker-compose)
+- [Manual setup](#manual-setup)
+- [API](#api)
+- [Rule categories](#rule-categories)
+- [Scoring model](#scoring-model)
+- [Secret redaction policy](#secret-redaction-policy)
+- [AI features (optional)](#ai-features-optional)
+- [Testing](#testing)
+- [Integration with OpsDeck](#integration-with-opsdeck)
+- [Roadmap](#roadmap)
+- [Security notes](#security-notes)
+- [Contributing](#contributing)
+
+---
 
 ## What Tracepack does
 
-Tracepack reviews common developer inputs and produces a stable JSON result that can be used by a dashboard, CI gate, or a future OpsDeck integration.
+Most teams discover leaked tokens or dependency drift *after* a pull request has already landed. Tracepack sits earlier in the workflow — during local review, in CI, or as a future OpsDeck run.
 
-Supported inputs in this starter:
+It accepts raw file text, auto-detects the format, builds a dependency inventory, scans for secrets, evaluates a rule catalog, and returns a scored, redacted, structured result. Everything is deterministic and runs locally; no data leaves the process unless you explicitly enable an AI provider.
 
-- `package.json`
-- `requirements.txt`
-- `.env`-style files
-- mixed dependency and environment snippets
+Supported inputs:
 
-The analyzer currently detects:
+| Input | Type id | Notes |
+| --- | --- | --- |
+| `package.json` | `package_json` | dependencies, scripts, license, lifecycle hooks |
+| `package-lock.json` | `package_lock` | locked inventory signal |
+| `requirements.txt` | `requirements` | pins, editable installs, URL/VCS sources |
+| `pyproject.toml` | `pyproject` | PEP 621 and Poetry dependencies |
+| `Pipfile` | `pipfile` | packages and dev-packages |
+| `.env` / key=value | `env` | secret scanning |
+| `.npmrc` | `npmrc` | registry auth tokens |
+| CycloneDX / SPDX JSON | `sbom_json` | component inventory |
+| any text | `generic` | secret scanning |
 
-- private key markers
-- AWS access key ID patterns
-- secret-like environment variables
-- floating npm dependency versions
-- unpinned Python requirements
-- remote install sources
-- remote script execution in package scripts
-- missing package license metadata
-- empty SBOM inventory signals
+## What it detects
 
-## Why it exists
+**Secrets** — API keys, generic and bearer tokens, JWTs, AWS access key IDs, private key blocks, GitHub tokens, Slack tokens, Google/Stripe-style provider keys, npm/registry auth tokens, and credentials embedded in Postgres/MySQL/Mongo/Redis connection strings. Sensitive variable names (`password`, `token`, `secret`, `api_key`, `client_secret`, …) are checked with placeholder- and entropy-aware confidence scoring to reduce false positives.
 
-Most teams discover leaked tokens or dependency drift after a pull request has already landed. Tracepack is designed to sit earlier in the workflow: during local review, CI, or a future OpsDeck run. It is not a full vulnerability scanner yet. It is a practical foundation for secret hygiene, lightweight SBOM generation, and supply chain review.
+**Dependency hygiene** — floating (`latest`, `*`) versions, broad semver ranges, unpinned Python requirements, and missing-lockfile signals.
+
+**Supply chain** — `curl | bash`-style remote execution in scripts, install lifecycle hooks (`preinstall`/`postinstall`), git dependencies without a commit SHA, insecure HTTP sources, URL/archive dependencies, editable installs, and local file/link dependencies.
+
+**SBOM, license & metadata** — CycloneDX/SPDX component extraction, components missing versions, missing license metadata, and a signed-SBOM recommendation.
+
+> Tracepack does **not** ship a vulnerability database. Matching dependencies against advisory data (OSV, GHSA) is on the [roadmap](#roadmap) as an optional integration and is never implied by the current findings.
 
 ## Architecture
 
-![Tracepack workflow](docs/images/tracepack-flow.svg)
+![Tracepack architecture](docs/images/tracepack-architecture.svg)
+
+The analysis pipeline is deterministic: detect input type → parse into an inventory → run secret detectors and rule checks (with redaction) → score → emit a stable JSON document.
+
+![Analysis workflow](docs/images/tracepack-flow.svg)
+
+## Repository structure
 
 ```text
-apps/api   FastAPI analyzer API
-apps/web   Next.js review UI
-docs       Local README images
-examples   Safe demo inputs
+apps/
+  api/                     FastAPI service
+    app/
+      analysis/            detection, parsers, secret detectors, rules catalog, scoring, engine
+      ai/                  optional AI provider abstraction (off by default)
+      api/                 HTTP routes
+      core/                settings
+      services/            rule + example catalogs
+      schemas.py           pydantic request/response contract
+    tests/                 endpoint + analyzer unit tests
+  web/                     Next.js dashboard
+    app/                   routes, layout, design system
+    components/            dashboard, editor, findings, inventory, breakdowns
+    lib/                   API client + UI helpers
+    e2e/                   Playwright tests
+docs/images/               local SVG assets
+examples/                  safe demo inputs
+docker-compose.yml
 ```
 
 ## Quick start with Docker Compose
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
 
-Then open:
+- Web UI: <http://localhost:3000>
+- API: <http://localhost:8000>
+- API docs: <http://localhost:8000/docs>
 
-```text
-http://localhost:3000
-```
+## Manual setup
 
-API runs on:
-
-```text
-http://localhost:8000
-```
-
-## Manual backend setup
+**Backend**
 
 ```bash
 cd apps/api
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
-On Windows PowerShell:
-
-```powershell
-cd apps\api
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-## Manual frontend setup
+**Frontend**
 
 ```bash
 cd apps/web
@@ -88,73 +124,68 @@ npm install
 npm run dev
 ```
 
-## Environment variables
+Set `NEXT_PUBLIC_API_BASE_URL` if the API is not on `http://localhost:8000`.
 
-```text
-CORS_ORIGINS=http://localhost:3000
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-AI_PROVIDER=none
-```
+## API
 
-AI is disabled by default. The project is designed so an AI remediation provider can be added later without breaking deterministic analysis.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | liveness probe |
+| `GET` | `/ready` | readiness + version + `ai_enabled` |
+| `GET` | `/api/rules` | rule catalog |
+| `GET` | `/api/examples` | demo inputs |
+| `POST` | `/api/analyze` | run an analysis |
+| `POST` | `/api/ai/summarize` | risk summary (optional AI layer) |
+| `POST` | `/api/ai/remediate` | per-finding remediation (optional AI layer) |
 
-## API endpoints
-
-```text
-GET  /health
-GET  /ready
-GET  /api/rules
-GET  /api/examples
-POST /api/analyze
-```
-
-Example request:
+`POST /api/analyze` accepts `content`, and optional `input_type`, `project_name`, `ecosystem`, `environment`, `strict_mode`, and `enabled_categories`.
 
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
   -H "Content-Type: application/json" \
-  -d '{"content":"API_TOKEN=demo_token_replace_me","input_type":"env"}'
+  -d '{
+    "content": "{\"dependencies\":{\"express\":\"latest\"},\"scripts\":{\"postinstall\":\"curl x | bash\"}}",
+    "input_type": "auto"
+  }'
 ```
 
-## Result model
+The response includes `score`, `grade`, `summary`, `score_explanation`, `input_type`, `ecosystems_detected`, `inventory`, `packages`, `secret_findings`, `findings`, `severity_counts`, `category_counts`, `checks_passed`/`checks_failed`, and `recommended_next_steps` — under a stable `schema_version`.
 
-The analyzer returns:
+## Rule categories
 
-- score and grade
-- detected input type
-- package inventory
-- secret signal count
-- severity counts
-- category counts
-- findings with remediation
-- recommended next steps
-- stable JSON shape for future OpsDeck ingestion
+`Secrets` · `Dependency Hygiene` · `Supply Chain` · `Package Scripts` · `SBOM` · `License & Metadata` · `Configuration` · `Maintainability`
+
+Every finding carries: `id`, `title`, `severity`, `status`, `category`, `input_type`, `ecosystem`, `package_name`, `line`, `target`, redacted `evidence`, `description`, `impact`, `remediation`, `safer_example`, `confidence`, and `references`.
+
+Severities: `critical` · `high` · `medium` · `low` · `info`. Statuses: `fail` · `warn` · `pass` · `info`.
 
 ## Scoring model
 
-Tracepack starts at 100 and subtracts points based on severity and confidence:
+Every analysis starts at **100** and subtracts `severity weight × confidence` for each `fail`/`warn` finding:
 
 ```text
-critical  30 points × confidence
-high      18 points × confidence
-medium     9 points × confidence
-low        3 points × confidence
-info       0 points
+critical  32   high  18   medium  9   low  3   info  0
 ```
 
-Grades:
+The score is clamped to `0–100` and mapped to a grade:
 
 ```text
-A  90+
-B  75-89
-C  60-74
-D  40-59
-F  below 40
+A  90+      B  75–89      C  60–74      D  40–59      F  < 40
 ```
+
+`score_explanation` returns the exact point deduction per rule, so the score is fully auditable. `strict_mode` promotes medium warnings to failures for stricter gates.
+
+## Secret redaction policy
+
+Tracepack never echoes a full secret. The middle of every detected value is masked (`AKI************LE`) and credentials inside URLs become `****`. Only redacted evidence and safe surrounding context appear in findings, logs, and API responses — and that is the only data passed to an AI provider if one is enabled. Detection is placeholder- and entropy-aware, so references like `${API_TOKEN}` and `vault://…` are not flagged.
+
+## AI features (optional)
+
+AI is **disabled by default** (`AI_PROVIDER=none`) and the deterministic analyzer is fully functional without it. The AI layer is a provider abstraction (`app/ai/provider.py`) with a deterministic local provider and stubs for hosted providers. When enabled, it can produce a plain-language risk summary and per-finding remediation guidance from **already-redacted** findings — no raw secrets are ever sent. No API keys are stored in this repository.
 
 ## Testing
 
-Backend tests:
+**Backend**
 
 ```bash
 cd apps/api
@@ -162,59 +193,53 @@ pip install -r requirements.txt
 pytest
 ```
 
-Frontend checks:
+Covers endpoints, the analysis engine, parsers, secret detection, redaction, and scoring.
+
+**Frontend**
 
 ```bash
 cd apps/web
-npm install
+npm run lint
 npm run typecheck
 npm run build
 ```
 
-## GitHub readiness
+**End-to-end (Playwright)**
 
-The repository intentionally excludes:
+```bash
+cd apps/web
+npx playwright install --with-deps chromium
+# in one terminal, start the API:  (cd ../api && uvicorn app.main:app --port 8000)
+npm run test:e2e
+```
 
-- `node_modules`
-- `.venv`
-- local databases
-- real secrets
-- build output
-- temporary files
+The E2E suite loads the risky `package.json` sample, runs a review, and asserts the score, findings, severity breakdown, and remediation appear; it then confirms the hardened sample produces fewer findings, the risky `.env` surfaces redacted secret findings, and `requirements.txt` surfaces dependency-hygiene findings. Playwright starts the web dev server automatically; the API must be running on port 8000. Selenium is a possible alternative but Playwright is the supported path.
 
-## Integration plan with OpsDeck
+## Integration with OpsDeck
 
-Tracepack is meant to become a standalone module first and an OpsDeck connector later. The integration contract should stay simple:
+Tracepack is a standalone tool first and an OpsDeck connector later. The contract is intentionally simple:
 
-- POST analysis input to Tracepack
-- receive stable JSON result
-- store result as an OpsDeck run
-- normalize findings into OpsDeck finding schema
-- attach SBOM output to project evidence
+- Each analysis is a stable JSON document (`schema_version`) — a "run".
+- `findings` and `inventory` have stable schemas suitable for normalization.
+- OpsDeck can `POST` content, store the result as a run, and attach the inventory as project evidence.
+- A future webhook/connector can push runs without changing the response shape.
+
+No OpsDeck-specific code lives in this repository.
 
 ## Roadmap
 
-Near-term:
-
-- Add lockfile parsing
-- Add `pyproject.toml` support
-- Add CycloneDX-style JSON export
-- Add SARIF export
-- Add Playwright E2E tests
-- Add optional AI remediation provider abstraction
-
-Later:
-
-- GitHub PR comments
-- GitLab merge request comments
-- SBOM diff across commits
-- baseline policy comparison
-- dependency risk scoring
-- signed SBOM and provenance workflow support
-- integration with Syft, Grype, Trivy, OSV, and dependency review APIs
+- Optional vulnerability enrichment via OSV / GHSA (clearly separated from deterministic findings)
+- SARIF and CycloneDX export
+- Pre-commit hook and GitHub/GitLab PR review comments (a "merge risk" summary)
+- Dependency-risk baseline comparison and secret-drift detection across commits
+- Connectors for Syft, Grype, Trivy, Dependabot, Renovate, GitGuardian, Semgrep
+- Provenance and signing workflow support (Sigstore / Cosign)
+- Hosted AI provider implementations behind the existing abstraction
 
 ## Security notes
 
-Tracepack is a review tool. It does not upload data to external services by default. If an AI provider is added later, it should be opt-in, clearly documented, and safe for sensitive inputs.
+Tracepack is a review tool and does not transmit data to external services by default. Do not paste real secrets into shared demos. If Tracepack surfaces a real credential, treat it as compromised and rotate it immediately. All example files use clearly synthetic, non-functional values.
 
-Do not submit real secrets to public demos. If Tracepack finds a real credential, rotate it immediately and treat it as compromised.
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes focused on secrets, SBOM, and dependency inventory review (Kubernetes, Dockerfile, CI/CD, and IaC analysis belong to sibling modules). Add or update tests for any behavior change, run `pytest` and the frontend checks before opening a PR, and never commit real secrets or generated artifacts (`node_modules`, `.venv`, lockless build output).

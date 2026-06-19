@@ -1,4 +1,6 @@
 flask
 requests>=2.0
-git+https://github.com/example/private-tool.git
-https://example.invalid/pkg.tar.gz
+boto3==1.34.0
+django
+-e git+https://github.com/acme/internal-lib.git#egg=internal-lib
+https://downloads.example.invalid/pkg-1.0.0.tar.gz

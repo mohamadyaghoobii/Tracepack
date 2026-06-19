@@ -1,0 +1,11 @@
+{
+  "name": "checkout-service",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": { "name": "checkout-service", "version": "0.1.0" },
+    "node_modules/express": { "version": "4.18.3" },
+    "node_modules/lodash": { "version": "4.17.21" },
+    "node_modules/typescript": { "version": "5.5.4", "dev": true }
+  }
+}

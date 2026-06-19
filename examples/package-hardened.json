@@ -1,12 +1,16 @@
 {
-  "name": "demo-service",
+  "name": "checkout-service",
   "version": "0.1.0",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
+    "build": "tsc -p tsconfig.json",
     "start": "node server.js"
   },
   "dependencies": {
     "express": "4.18.3",
     "lodash": "4.17.21"
+  },
+  "devDependencies": {
+    "typescript": "5.5.4"
   }
 }

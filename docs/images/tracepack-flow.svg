@@ -1,24 +1,73 @@
-<svg width="1100" height="360" viewBox="0 0 1100 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1100" height="360" rx="28" fill="#07111F"/>
-  <g font-family="Inter, Arial" font-size="20" font-weight="700" fill="#F8FAFC">
-    <rect x="50" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
-    <text x="91" y="176">Inputs</text>
-    <rect x="320" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
-    <text x="349" y="176">Analyzer</text>
-    <rect x="590" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
-    <text x="628" y="176">Findings</text>
-    <rect x="860" y="120" width="190" height="96" rx="22" fill="#0F172A" stroke="#334155"/>
-    <text x="901" y="176">OpsDeck</text>
+<svg width="1100" height="320" viewBox="0 0 1100 320" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1100" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a0d16"/><stop offset="1" stop-color="#07090f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+      <path d="M0 0 L7 4.5 L0 9 z" fill="#46506a"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="320" rx="20" fill="url(#fbg)"/>
+  <rect x="0.5" y="0.5" width="1099" height="319" rx="20" fill="none" stroke="#1c2435"/>
+  <text x="40" y="48" font-size="18" font-weight="700" fill="#e9eef7">Analysis workflow</text>
+  <text x="40" y="70" font-size="13" fill="#6c7a93">From raw manifest to scored, redacted findings — fully deterministic, no external calls by default.</text>
+
+  <g font-family="Inter, system-ui, sans-serif">
+    <!-- step 1 -->
+    <rect x="40" y="110" width="180" height="150" rx="14" fill="#11151f" stroke="#2a3346"/>
+    <circle cx="68" cy="142" r="13" fill="#1b1d3a" stroke="#3b3f7a"/><text x="68" y="147" font-size="12" font-weight="700" fill="#c7d2fe" text-anchor="middle">1</text>
+    <text x="92" y="147" font-size="14" font-weight="650" fill="#e9eef7">Ingest</text>
+    <text x="60" y="182" font-size="12" fill="#95a3bb">package.json</text>
+    <text x="60" y="202" font-size="12" fill="#95a3bb">requirements.txt</text>
+    <text x="60" y="222" font-size="12" fill="#95a3bb">.env · SBOM</text>
+    <text x="60" y="242" font-size="12" fill="#95a3bb">generic text</text>
+
+    <!-- step 2 -->
+    <rect x="260" y="110" width="180" height="150" rx="14" fill="#11151f" stroke="#2a3346"/>
+    <circle cx="288" cy="142" r="13" fill="#1b1d3a" stroke="#3b3f7a"/><text x="288" y="147" font-size="12" font-weight="700" fill="#c7d2fe" text-anchor="middle">2</text>
+    <text x="312" y="147" font-size="14" font-weight="650" fill="#e9eef7">Detect &amp; parse</text>
+    <text x="280" y="182" font-size="12" fill="#95a3bb">auto input type</text>
+    <text x="280" y="202" font-size="12" fill="#95a3bb">dependency inventory</text>
+    <text x="280" y="222" font-size="12" fill="#95a3bb">pin status</text>
+    <text x="280" y="242" font-size="12" fill="#95a3bb">SBOM components</text>
+
+    <!-- step 3 -->
+    <rect x="480" y="110" width="180" height="150" rx="14" fill="#11151f" stroke="#2a3346"/>
+    <circle cx="508" cy="142" r="13" fill="#1b1d3a" stroke="#3b3f7a"/><text x="508" y="147" font-size="12" font-weight="700" fill="#c7d2fe" text-anchor="middle">3</text>
+    <text x="532" y="147" font-size="14" font-weight="650" fill="#e9eef7">Rule engine</text>
+    <text x="500" y="182" font-size="12" fill="#95a3bb">secret detectors</text>
+    <text x="500" y="202" font-size="12" fill="#95a3bb">dependency hygiene</text>
+    <text x="500" y="222" font-size="12" fill="#95a3bb">supply chain</text>
+    <text x="500" y="242" font-size="12" fill="#95a3bb">redaction</text>
+
+    <!-- step 4 -->
+    <rect x="700" y="110" width="180" height="150" rx="14" fill="#11151f" stroke="#2a3346"/>
+    <circle cx="728" cy="142" r="13" fill="#1b1d3a" stroke="#3b3f7a"/><text x="728" y="147" font-size="12" font-weight="700" fill="#c7d2fe" text-anchor="middle">4</text>
+    <text x="752" y="147" font-size="14" font-weight="650" fill="#e9eef7">Score</text>
+    <text x="720" y="182" font-size="12" fill="#95a3bb">100 → severity ×</text>
+    <text x="720" y="202" font-size="12" fill="#95a3bb">confidence</text>
+    <text x="720" y="222" font-size="12" fill="#95a3bb">grade A–F</text>
+    <text x="720" y="242" font-size="12" fill="#95a3bb">point breakdown</text>
+
+    <!-- step 5 -->
+    <rect x="920" y="110" width="140" height="150" rx="14" fill="#0f1424" stroke="#3b3f7a"/>
+    <circle cx="948" cy="142" r="13" fill="#1b1d3a" stroke="#3b3f7a"/><text x="948" y="147" font-size="12" font-weight="700" fill="#c7d2fe" text-anchor="middle">5</text>
+    <text x="972" y="147" font-size="14" font-weight="650" fill="#e9eef7">Output</text>
+    <text x="940" y="182" font-size="12" fill="#95a3bb">stable JSON</text>
+    <text x="940" y="202" font-size="12" fill="#95a3bb">findings</text>
+    <text x="940" y="222" font-size="12" fill="#95a3bb">inventory</text>
+    <text x="940" y="242" font-size="12" fill="#7dd3fc">OpsDeck-ready</text>
   </g>
-  <g stroke="#38BDF8" stroke-width="4" stroke-linecap="round">
-    <path d="M250 168H306"/>
-    <path d="M520 168H576"/>
-    <path d="M790 168H846"/>
+
+  <g stroke="#46506a" stroke-width="1.6">
+    <line x1="222" y1="185" x2="256" y2="185" marker-end="url(#arrow)"/>
+    <line x1="442" y1="185" x2="476" y2="185" marker-end="url(#arrow)"/>
+    <line x1="662" y1="185" x2="696" y2="185" marker-end="url(#arrow)"/>
+    <line x1="882" y1="185" x2="916" y2="185" marker-end="url(#arrow)"/>
   </g>
-  <g font-family="Inter, Arial" font-size="14" fill="#94A3B8">
-    <text x="75" y="238">package.json · requirements · .env</text>
-    <text x="335" y="238">Secrets · SBOM · scoring</text>
-    <text x="615" y="238">JSON contract · reports</text>
-    <text x="875" y="238">Future run ingestion</text>
-  </g>
+  <rect x="480" y="280" width="180" height="22" rx="11" fill="#0c1320" stroke="#1c2435"/>
+  <text x="570" y="295" font-size="11" fill="#7dd3fc" text-anchor="middle">optional AI layer (redacted only)</text>
 </svg>
